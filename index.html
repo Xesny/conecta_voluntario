@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Conecta Voluntário – Oportunidades de voluntariado na sua região</title>
   <meta name="description" content="Encontre oportunidades de voluntariado em instituições da sua região e inscreva-se em poucos minutos.">
-  <meta name="theme-color" content="#f6f1e7">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232d5a43'/%3E%3Ccircle cx='12.5' cy='16' r='6' fill='none' stroke='%23fffcf6' stroke-width='2.6'/%3E%3Ccircle cx='19.5' cy='16' r='6' fill='none' stroke='%23e8946b' stroke-width='2.6'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23256b4e'/%3E%3Ccircle cx='12.5' cy='16' r='6' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Ccircle cx='19.5' cy='16' r='6' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -35,9 +35,9 @@
       <a href="#" class="logo" onclick="mostrarTela('inicio'); return false;" aria-label="Conecta Voluntário — página inicial">
         <svg class="logo-marca" viewBox="0 0 32 32" aria-hidden="true">
           <circle cx="12.5" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/>
-          <circle cx="19.5" cy="16" r="7" fill="none" stroke="var(--cor-destaque)" stroke-width="2.6"/>
+          <circle cx="19.5" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/>
         </svg>
-        <span>Conecta <em>Voluntário</em></span>
+        <span>Conecta Voluntário</span>
       </a>
       <nav aria-label="Principal">
         <button class="link" onclick="mostrarTela('inicio')">Oportunidades</button>
@@ -51,17 +51,10 @@
     <!-- ===== TELA INICIAL (VOLUNTÁRIO) ===== -->
     <section id="tela-inicio" class="tela ativa" aria-labelledby="tituloInicio">
       <div class="abertura">
-        <div class="container abertura-grade">
-          <div>
-            <p class="sobretitulo">Voluntariado na sua região</p>
-            <h1 id="tituloInicio">Uma tarde sua pode mudar a semana de <span class="grifo">alguém</span>.</h1>
-            <p class="abertura-texto">Abrigos, lares e projetos sociais publicam aqui o que estão precisando. Escolha uma causa, confira dia e horário e faça sua inscrição em poucos minutos.</p>
-          </div>
-          <dl class="resumo" aria-label="Resumo da plataforma">
-            <div><dt>oportunidades abertas</dt><dd id="resumoOportunidades">0</dd></div>
-            <div><dt>instituições participando</dt><dd id="resumoInstituicoes">0</dd></div>
-            <div><dt>cidades atendidas</dt><dd id="resumoCidades">0</dd></div>
-          </dl>
+        <div class="container">
+          <h1 id="tituloInicio">Encontre onde ser voluntário perto de você</h1>
+          <p class="abertura-texto">Abrigos, lares e projetos sociais da região publicam aqui o que estão precisando. Escolha uma vaga e faça sua inscrição.</p>
+          <p class="resumo"><span id="resumoOportunidades">0</span> oportunidades · <span id="resumoInstituicoes">0</span> instituições · <span id="resumoCidades">0</span> cidades</p>
         </div>
       </div>
 
@@ -105,7 +98,6 @@
     <section id="tela-login" class="tela" aria-labelledby="tituloLogin">
       <div class="container">
         <header class="pagina-topo">
-          <p class="sobretitulo">Para instituições</p>
           <h1 id="tituloLogin">Área da instituição</h1>
           <p class="cinza">Publique suas necessidades de voluntários e acompanhe quem se inscreveu.</p>
         </header>
@@ -142,7 +134,6 @@
       <div class="container">
         <div class="painel-topo">
           <div>
-            <p class="sobretitulo">Painel da instituição</p>
             <h1 id="painelTitulo">Painel</h1>
             <p class="cinza" id="painelResumo">Gerencie suas oportunidades e veja quem se inscreveu.</p>
           </div>

@@ -101,14 +101,12 @@ function plural(n, singular, pluralTexto) {
 function blocoVagas(oportunidade) {
   const inscritos = contarInscritos(oportunidade.id);
   const restantes = Math.max(oportunidade.vagas - inscritos, 0);
-  const porcentagem = oportunidade.vagas ? Math.min(100, Math.round((inscritos / oportunidade.vagas) * 100)) : 0;
   const texto = restantes > 0
     ? `<strong>${plural(restantes, "vaga livre", "vagas livres")}</strong> de ${oportunidade.vagas}`
     : `<strong>Vagas esgotadas</strong>`;
   return `
     <div class="vagas ${restantes === 0 ? "esgotadas" : ""}">
       <span>${texto}</span>
-      <div class="barra" aria-hidden="true"><span style="width:${porcentagem}%"></span></div>
     </div>`;
 }
 
@@ -275,7 +273,7 @@ function listarOportunidades() {
           <li>${icone("cal")}${formatarDataCurta(o.data)} · ${textoSeguro(o.cargaHoraria)}</li>
         </ul>
         ${blocoVagas(o)}
-        <button class="botao botao-claro" onclick="verDetalhes('${o.id}')" aria-label="Ver detalhes: ${textoSeguro(o.titulo)}">Ver detalhes ${icone("seta")}</button>
+        <button class="botao botao-contorno botao-pequeno" onclick="verDetalhes('${o.id}')" aria-label="Ver detalhes: ${textoSeguro(o.titulo)}">Ver detalhes ${icone("seta")}</button>
       </article>`;
   }).join("");
 }
