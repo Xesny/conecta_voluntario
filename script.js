@@ -79,8 +79,37 @@ function gerarId() {
 
 function formatarData(data) {
   if (!data) return "A combinar";
-  const [ano, mes, dia] = data.split("-");
-  return `${dia}/${mes}/${ano}`;
+  const [ano, mes, dia] = data.split("-").map(Number);
+  const texto = new Date(ano, mes - 1, dia).toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+function formatarDataCurta(data) {
+  if (!data) return "Data flexível";
+  const [ano, mes, dia] = data.split("-").map(Number);
+  return new Date(ano, mes - 1, dia).toLocaleDateString("pt-BR", { day: "numeric", month: "short" }).replace(".", "");
+}
+
+function icone(nome) {
+  return `<svg class="ic" aria-hidden="true"><use href="#i-${nome}"/></svg>`;
+}
+
+function plural(n, singular, pluralTexto) {
+  return n === 1 ? `1 ${singular}` : `${n} ${pluralTexto}`;
+}
+
+function blocoVagas(oportunidade) {
+  const inscritos = contarInscritos(oportunidade.id);
+  const restantes = Math.max(oportunidade.vagas - inscritos, 0);
+  const porcentagem = oportunidade.vagas ? Math.min(100, Math.round((inscritos / oportunidade.vagas) * 100)) : 0;
+  const texto = restantes > 0
+    ? `<strong>${plural(restantes, "vaga livre", "vagas livres")}</strong> de ${oportunidade.vagas}`
+    : `<strong>Vagas esgotadas</strong>`;
+  return `
+    <div class="vagas ${restantes === 0 ? "esgotadas" : ""}">
+      <span>${texto}</span>
+      <div class="barra" aria-hidden="true"><span style="width:${porcentagem}%"></span></div>
+    </div>`;
 }
 
 function textoSeguro(texto) {
@@ -104,14 +133,39 @@ function mostrarTela(nome) {
   if (nome === "painel") listarPainel();
 }
 
+let focoAntesDoModal = null;
+
 function abrirModal(html) {
+  const modal = document.getElementById("modal");
+  if (!modal.classList.contains("aberto")) focoAntesDoModal = document.activeElement;
   document.getElementById("modalConteudo").innerHTML = html;
-  document.getElementById("modal").classList.add("aberto");
+  modal.classList.add("aberto");
+  modal.scrollTop = 0;
+  document.body.classList.add("travado");
+  const titulo = modal.querySelector("h2");
+  if (titulo) titulo.id = "modalTitulo";
+  modal.querySelector(".fechar").focus();
 }
 
 function fecharModal() {
   document.getElementById("modal").classList.remove("aberto");
+  document.body.classList.remove("travado");
+  if (focoAntesDoModal && document.body.contains(focoAntesDoModal)) focoAntesDoModal.focus();
+  focoAntesDoModal = null;
 }
+
+// Esc fecha a janela; Tab fica preso dentro dela enquanto estiver aberta
+document.addEventListener("keydown", evento => {
+  const modal = document.getElementById("modal");
+  if (!modal.classList.contains("aberto")) return;
+  if (evento.key === "Escape") { fecharModal(); return; }
+  if (evento.key !== "Tab") return;
+  const focaveis = modal.querySelectorAll("button, input, select, textarea, a[href]");
+  const primeiro = focaveis[0];
+  const ultimo = focaveis[focaveis.length - 1];
+  if (evento.shiftKey && document.activeElement === primeiro) { ultimo.focus(); evento.preventDefault(); }
+  else if (!evento.shiftKey && document.activeElement === ultimo) { primeiro.focus(); evento.preventDefault(); }
+});
 
 function buscarInstituicao(id) {
   return Banco.ler("instituicoes").find(i => i.id === id);
@@ -160,11 +214,26 @@ function atualizarFiltroCidades() {
     cidades.map(c => `<option ${c === atual ? "selected" : ""}>${textoSeguro(c)}</option>`).join("");
 }
 
+function atualizarResumo() {
+  const ops = Banco.ler("oportunidades");
+  document.getElementById("resumoOportunidades").textContent = ops.length;
+  document.getElementById("resumoInstituicoes").textContent = new Set(ops.map(o => o.instituicaoId)).size;
+  document.getElementById("resumoCidades").textContent = new Set(ops.map(o => o.cidade)).size;
+}
+
+function limparFiltros() {
+  ["filtroBusca", "filtroCategoria", "filtroCidade", "filtroModalidade"].forEach(id => document.getElementById(id).value = "");
+  listarOportunidades();
+  document.getElementById("filtroBusca").focus();
+}
+
 function listarOportunidades() {
-  const busca = document.getElementById("filtroBusca").value.toLowerCase();
+  const busca = document.getElementById("filtroBusca").value.trim().toLowerCase();
   const categoria = document.getElementById("filtroCategoria").value;
   const cidade = document.getElementById("filtroCidade").value;
   const modalidade = document.getElementById("filtroModalidade").value;
+
+  atualizarResumo();
 
   const lista = Banco.ler("oportunidades").filter(o => {
     const inst = buscarInstituicao(o.instituicaoId);
@@ -176,31 +245,38 @@ function listarOportunidades() {
   });
 
   document.getElementById("contador").textContent =
-    lista.length === 1 ? "1 oportunidade encontrada" : `${lista.length} oportunidades encontradas`;
+    lista.length === 1 ? "1 resultado" : `${lista.length} resultados`;
 
   const area = document.getElementById("listaOportunidades");
   if (lista.length === 0) {
-    area.innerHTML = `<div class="vazio">Nenhuma oportunidade encontrada com esses filtros.</div>`;
+    area.innerHTML = `
+      <div class="vazio">
+        <strong>Nada por aqui com esses filtros</strong>
+        Tente outra cidade ou causa, ou veja todas as oportunidades.
+        <div><button class="botao botao-contorno" onclick="limparFiltros()">Limpar filtros</button></div>
+      </div>`;
     return;
   }
 
   area.innerHTML = lista.map(o => {
     const inst = buscarInstituicao(o.instituicaoId);
-    const restantes = o.vagas - contarInscritos(o.id);
+    const resumo = o.descricao.length > 120 ? o.descricao.slice(0, 120).trimEnd() + "…" : o.descricao;
     return `
-      <div class="cartao oportunidade">
-        <div class="etiquetas">
-          <span class="etiqueta">${textoSeguro(o.categoria)}</span>
-          <span class="etiqueta laranja">${textoSeguro(o.modalidade)}</span>
+      <article class="cartao oportunidade">
+        <div class="op-topo">
+          <span class="categoria" data-cat="${textoSeguro(o.categoria)}">${textoSeguro(o.categoria)}</span>
+          <span class="modalidade ${o.modalidade === "Remoto" ? "remoto" : ""}">${textoSeguro(o.modalidade)}</span>
         </div>
         <h3>${textoSeguro(o.titulo)}</h3>
-        <span class="instituicao">${textoSeguro(inst ? inst.nome : "")}</span>
-        <p class="descricao-curta">${textoSeguro(o.descricao.slice(0, 110))}${o.descricao.length > 110 ? "..." : ""}</p>
-        <div class="rodape-cartao">
-          <span>📍 ${textoSeguro(o.cidade)} · ${restantes > 0 ? restantes + " vaga(s)" : "Vagas esgotadas"}</span>
-          <button class="botao botao-pequeno" onclick="verDetalhes('${o.id}')">Ver mais</button>
-        </div>
-      </div>`;
+        <p class="instituicao">${textoSeguro(inst ? inst.nome : "")}</p>
+        <p class="descricao-curta">${textoSeguro(resumo)}</p>
+        <ul class="meta">
+          <li>${icone("pin")}${o.modalidade === "Remoto" ? "Online · " : ""}${textoSeguro(o.cidade)}</li>
+          <li>${icone("cal")}${formatarDataCurta(o.data)} · ${textoSeguro(o.cargaHoraria)}</li>
+        </ul>
+        ${blocoVagas(o)}
+        <button class="botao botao-claro" onclick="verDetalhes('${o.id}')" aria-label="Ver detalhes: ${textoSeguro(o.titulo)}">Ver detalhes ${icone("seta")}</button>
+      </article>`;
   }).join("");
 }
 
@@ -212,29 +288,32 @@ function verDetalhes(id) {
   const restantes = o.vagas - contarInscritos(o.id);
 
   abrirModal(`
-    <div class="etiquetas"><span class="etiqueta">${textoSeguro(o.categoria)}</span><span class="etiqueta laranja">${textoSeguro(o.modalidade)}</span></div>
-    <h2 style="margin-top:10px">${textoSeguro(o.titulo)}</h2>
-    <span class="instituicao">${textoSeguro(inst.nome)}</span>
-    <p style="margin-top:12px">${textoSeguro(o.descricao)}</p>
-    <ul class="info-lista">
-      <li>📍 <b>Cidade:</b> ${textoSeguro(o.cidade)}</li>
-      <li>📅 <b>Data:</b> ${formatarData(o.data)}</li>
-      <li>⏱️ <b>Carga horária:</b> ${textoSeguro(o.cargaHoraria)}</li>
-      <li>👥 <b>Vagas restantes:</b> ${Math.max(restantes, 0)} de ${o.vagas}</li>
-      <li>✅ <b>Requisitos:</b> ${textoSeguro(o.requisitos || "Nenhum")}</li>
-      <li>📞 <b>Contato:</b> ${textoSeguro(inst.telefone)} · ${textoSeguro(inst.email)}</li>
-    </ul>
+    <div class="op-topo">
+      <span class="categoria" data-cat="${textoSeguro(o.categoria)}">${textoSeguro(o.categoria)}</span>
+      <span class="modalidade ${o.modalidade === "Remoto" ? "remoto" : ""}">${textoSeguro(o.modalidade)}</span>
+    </div>
+    <h2>${textoSeguro(o.titulo)}</h2>
+    <p class="instituicao">${textoSeguro(inst.nome)}</p>
+    <p class="descricao">${textoSeguro(o.descricao)}</p>
+    <dl class="ficha">
+      <dt>${icone("pin")}Local</dt><dd>${o.modalidade === "Remoto" ? "Online · " : ""}${textoSeguro(o.cidade)}</dd>
+      <dt>${icone("cal")}Data</dt><dd>${formatarData(o.data)}</dd>
+      <dt>${icone("relogio")}Dedicação</dt><dd>${textoSeguro(o.cargaHoraria)}</dd>
+      <dt>${icone("pessoas")}Vagas</dt><dd>${Math.max(restantes, 0)} livres de ${o.vagas}</dd>
+      <dt>${icone("lista")}Requisitos</dt><dd>${textoSeguro(o.requisitos || "Nenhum")}</dd>
+      <dt>${icone("fone")}Contato</dt><dd>${textoSeguro(inst.telefone)} · ${textoSeguro(inst.email)}</dd>
+    </dl>
     ${restantes > 0 ? `
-      <h3>Quero ser voluntário</h3>
+      <h3>Quero participar</h3>
       <form onsubmit="inscrever(event, '${o.id}')">
-        <label>Nome completo<input id="insNome" required></label>
+        <label>Nome completo<input id="insNome" autocomplete="name" required></label>
         <div class="linha-dupla">
-          <label>E-mail<input type="email" id="insEmail" required></label>
-          <label>Telefone<input id="insTelefone" required></label>
+          <label>E-mail<input type="email" id="insEmail" autocomplete="email" required></label>
+          <label>Telefone<input type="tel" id="insTelefone" autocomplete="tel" placeholder="(00) 00000-0000" required></label>
         </div>
-        <label>Mensagem (opcional)<textarea id="insMensagem" rows="2"></textarea></label>
+        <label><span>Mensagem <small>opcional</small></span><textarea id="insMensagem" rows="3" placeholder="Conte um pouco sobre você ou sua disponibilidade"></textarea></label>
         <button class="botao" type="submit">Enviar inscrição</button>
-      </form>` : `<p class="cinza"><b>As vagas desta oportunidade estão esgotadas.</b></p>`}
+      </form>` : `<p class="aviso-esgotado">As vagas desta oportunidade já foram preenchidas.</p>`}
   `);
 }
 
@@ -260,7 +339,7 @@ function inscrever(evento, oportunidadeId) {
 
   fecharModal();
   listarOportunidades();
-  mostrarAviso("Inscrição enviada! A instituição entrará em contato. 💚");
+  mostrarAviso("Inscrição enviada. A instituição vai entrar em contato com você.");
 }
 
 /* ---------- LOGIN E CADASTRO DA INSTITUIÇÃO ---------- */
@@ -282,7 +361,7 @@ function fazerLogin(evento) {
   instituicaoLogada = inst;
   evento.target.reset();
   mostrarTela("painel");
-  mostrarAviso("Bem-vindo(a), " + inst.nome + "!");
+  mostrarAviso("Você entrou como " + inst.nome + ".");
 }
 
 function cadastrarInstituicao(evento) {
@@ -321,29 +400,38 @@ function sair() {
 function listarPainel() {
   document.getElementById("painelTitulo").textContent = instituicaoLogada.nome;
   const minhas = Banco.ler("oportunidades").filter(o => o.instituicaoId === instituicaoLogada.id);
+  const totalInscritos = minhas.reduce((soma, o) => soma + contarInscritos(o.id), 0);
+  document.getElementById("painelResumo").textContent =
+    `${plural(minhas.length, "oportunidade publicada", "oportunidades publicadas")} · ${plural(totalInscritos, "inscrição recebida", "inscrições recebidas")}`;
   const area = document.getElementById("listaPainel");
 
   if (minhas.length === 0) {
-    area.innerHTML = `<div class="cartao vazio">Você ainda não publicou nenhuma oportunidade.<br>Clique em <b>+ Nova oportunidade</b> para começar.</div>`;
+    area.innerHTML = `
+      <div class="vazio">
+        <strong>Nenhuma oportunidade publicada ainda</strong>
+        Conte para os voluntários do que sua instituição está precisando.
+        <div><button class="botao" onclick="abrirFormularioOportunidade()">${icone("mais")}Publicar a primeira</button></div>
+      </div>`;
     return;
   }
 
   area.innerHTML = minhas.map(o => `
-    <div class="cartao item-painel">
+    <article class="cartao item-painel">
       <div>
         <h3>${textoSeguro(o.titulo)}</h3>
-        <div class="etiquetas">
-          <span class="etiqueta">${textoSeguro(o.categoria)}</span>
-          <span class="etiqueta laranja">${textoSeguro(o.modalidade)}</span>
-          <span class="etiqueta cinza-tag">${contarInscritos(o.id)} de ${o.vagas} inscritos</span>
+        <div class="linha-info">
+          <span class="categoria" data-cat="${textoSeguro(o.categoria)}">${textoSeguro(o.categoria)}</span>
+          <span>${textoSeguro(o.modalidade)} · ${textoSeguro(o.cidade)}</span>
+          <span>${formatarDataCurta(o.data)}</span>
         </div>
       </div>
+      ${blocoVagas(o)}
       <div class="acoes">
-        <button class="botao botao-claro botao-pequeno" onclick="verInscritos('${o.id}')">Inscritos</button>
-        <button class="botao botao-claro botao-pequeno" onclick="abrirFormularioOportunidade('${o.id}')">Editar</button>
+        <button class="botao botao-claro botao-pequeno" onclick="verInscritos('${o.id}')">Inscritos (${contarInscritos(o.id)})</button>
+        <button class="botao botao-contorno botao-pequeno" onclick="abrirFormularioOportunidade('${o.id}')">Editar</button>
         <button class="botao botao-perigo botao-pequeno" onclick="excluirOportunidade('${o.id}')">Excluir</button>
       </div>
-    </div>`).join("");
+    </article>`).join("");
 }
 
 function abrirFormularioOportunidade(id) {
@@ -352,7 +440,7 @@ function abrirFormularioOportunidade(id) {
 
   abrirModal(`
     <h2>${id ? "Editar oportunidade" : "Nova oportunidade"}</h2>
-    <form onsubmit="salvarOportunidade(event, '${id || ""}')" style="margin-top:14px">
+    <form onsubmit="salvarOportunidade(event, '${id || ""}')" style="margin-top:20px">
       <label>Título<input id="opTitulo" value="${textoSeguro(o.titulo || "")}" required></label>
       <label>Descrição<textarea id="opDescricao" rows="3" required>${textoSeguro(o.descricao || "")}</textarea></label>
       <div class="linha-dupla">
@@ -364,14 +452,14 @@ function abrirFormularioOportunidade(id) {
       </div>
       <div class="linha-dupla">
         <label>Cidade<input id="opCidade" value="${textoSeguro(o.cidade || instituicaoLogada.cidade)}" required></label>
-        <label>Data (opcional)<input type="date" id="opData" value="${o.data || ""}"></label>
+        <label><span>Data <small>opcional</small></span><input type="date" id="opData" value="${o.data || ""}"></label>
       </div>
       <div class="linha-dupla">
         <label>Carga horária<input id="opCarga" value="${textoSeguro(o.cargaHoraria || "")}" placeholder="Ex: 2h por semana" required></label>
         <label>Número de vagas<input type="number" id="opVagas" min="1" value="${o.vagas || 1}" required></label>
       </div>
-      <label>Requisitos (opcional)<input id="opRequisitos" value="${textoSeguro(o.requisitos || "")}"></label>
-      <button class="botao" type="submit">Salvar</button>
+      <label><span>Requisitos <small>opcional</small></span><input id="opRequisitos" value="${textoSeguro(o.requisitos || "")}"></label>
+      <button class="botao" type="submit">${id ? "Salvar alterações" : "Publicar oportunidade"}</button>
     </form>
   `);
 }
@@ -409,10 +497,10 @@ function salvarOportunidade(evento, id) {
 function excluirOportunidade(id) {
   abrirModal(`
     <h2>Excluir oportunidade?</h2>
-    <p class="cinza" style="margin:10px 0 18px">Essa ação também apaga as inscrições recebidas e não pode ser desfeita.</p>
+    <p class="cinza" style="margin:12px 0 24px">Essa ação também apaga as inscrições recebidas e não pode ser desfeita.</p>
     <div class="acoes">
-      <button class="botao botao-perigo" onclick="confirmarExclusao('${id}')">Sim, excluir</button>
-      <button class="botao botao-claro" onclick="fecharModal()">Cancelar</button>
+      <button class="botao botao-perigo cheio" onclick="confirmarExclusao('${id}')">Sim, excluir</button>
+      <button class="botao botao-contorno" onclick="fecharModal()">Cancelar</button>
     </div>
   `);
 }
@@ -433,15 +521,15 @@ function verInscritos(id) {
   abrirModal(`
     <h2>Inscritos</h2>
     <p class="cinza">${textoSeguro(o.titulo)} · ${inscritos.length} de ${o.vagas} vagas preenchidas</p>
-    <div style="margin-top:16px; overflow-x:auto">
-      ${inscritos.length === 0 ? `<p class="cinza">Ainda não há inscritos.</p>` : `
+    ${inscritos.length === 0 ? `<div class="vazio" style="margin-top:20px"><strong>Ninguém se inscreveu ainda</strong>As inscrições aparecem aqui assim que chegarem.</div>` : `
+    <div class="tabela-rolagem">
       <table>
-        <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Mensagem</th></tr>
+        <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Telefone</th><th scope="col">Mensagem</th></tr></thead>
         ${inscritos.map(i => `<tr>
           <td>${textoSeguro(i.nome)}</td><td>${textoSeguro(i.email)}</td>
-          <td>${textoSeguro(i.telefone)}</td><td>${textoSeguro(i.mensagem || "-")}</td></tr>`).join("")}
-      </table>`}
-    </div>
+          <td>${textoSeguro(i.telefone)}</td><td>${textoSeguro(i.mensagem || "—")}</td></tr>`).join("")}
+      </table>
+    </div>`}
   `);
 }
 

@@ -3,108 +3,175 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Conecta Voluntário – Oportunidades de Voluntariado</title>
+  <title>Conecta Voluntário – Oportunidades de voluntariado na sua região</title>
+  <meta name="description" content="Encontre oportunidades de voluntariado em instituições da sua região e inscreva-se em poucos minutos.">
+  <meta name="theme-color" content="#f6f1e7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232d5a43'/%3E%3Ccircle cx='12.5' cy='16' r='6' fill='none' stroke='%23fffcf6' stroke-width='2.6'/%3E%3Ccircle cx='19.5' cy='16' r='6' fill='none' stroke='%23e8946b' stroke-width='2.6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
+  <!-- Ícones (desenhados à mão, usados com <use href="#i-...">) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pessoas" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15.5 5.6a3 3 0 0 1 0 5.8M17.5 14.8c1.8.6 3 2.1 3.5 4.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="m3.5 6.5 1.2 1.2 2-2.4M3.5 12l1.2 1.2 2-2.4M3.5 17.5l1.2 1.2 2-2.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-fone" viewBox="0 0 24 24"><path d="M5 4h3.5l1.7 4.3-2.2 1.4a11 11 0 0 0 6.3 6.3l1.4-2.2L20 15.5V19a1.5 1.5 0 0 1-1.6 1.5C10.6 20 4 13.4 3.5 5.6A1.5 1.5 0 0 1 5 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-seta" viewBox="0 0 24 24"><path d="M5 12h13M13 6.5 18.5 12 13 17.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
   <!-- ===== CABEÇALHO ===== -->
   <header class="topo">
     <div class="container topo-conteudo">
-      <a href="#" class="logo" onclick="mostrarTela('inicio'); return false;">
-        <span class="logo-icone">♥</span> Conecta Voluntário
+      <a href="#" class="logo" onclick="mostrarTela('inicio'); return false;" aria-label="Conecta Voluntário — página inicial">
+        <svg class="logo-marca" viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="12.5" cy="16" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/>
+          <circle cx="19.5" cy="16" r="7" fill="none" stroke="var(--cor-destaque)" stroke-width="2.6"/>
+        </svg>
+        <span>Conecta <em>Voluntário</em></span>
       </a>
-      <nav>
+      <nav aria-label="Principal">
         <button class="link" onclick="mostrarTela('inicio')">Oportunidades</button>
-        <button class="botao botao-claro" id="btnAreaInstituicao" onclick="abrirAreaInstituicao()">Área da Instituição</button>
+        <button class="botao botao-contorno" id="btnAreaInstituicao" onclick="abrirAreaInstituicao()"><span class="so-largo">Área da</span> instituição</button>
       </nav>
     </div>
   </header>
 
-  <!-- ===== TELA INICIAL (VOLUNTÁRIO) ===== -->
-  <main id="tela-inicio" class="tela ativa">
-    <section class="banner">
+  <main id="conteudo">
+
+    <!-- ===== TELA INICIAL (VOLUNTÁRIO) ===== -->
+    <section id="tela-inicio" class="tela ativa" aria-labelledby="tituloInicio">
+      <div class="abertura">
+        <div class="container abertura-grade">
+          <div>
+            <p class="sobretitulo">Voluntariado na sua região</p>
+            <h1 id="tituloInicio">Uma tarde sua pode mudar a semana de <span class="grifo">alguém</span>.</h1>
+            <p class="abertura-texto">Abrigos, lares e projetos sociais publicam aqui o que estão precisando. Escolha uma causa, confira dia e horário e faça sua inscrição em poucos minutos.</p>
+          </div>
+          <dl class="resumo" aria-label="Resumo da plataforma">
+            <div><dt>oportunidades abertas</dt><dd id="resumoOportunidades">0</dd></div>
+            <div><dt>instituições participando</dt><dd id="resumoInstituicoes">0</dd></div>
+            <div><dt>cidades atendidas</dt><dd id="resumoCidades">0</dd></div>
+          </dl>
+        </div>
+      </div>
+
       <div class="container">
-        <h1>Doe seu tempo. Transforme vidas.</h1>
-        <p>Encontre oportunidades de voluntariado perto de você e faça parte de uma causa.</p>
-      </div>
-    </section>
-
-    <section class="container">
-      <div class="filtros">
-        <input type="text" id="filtroBusca" placeholder="Buscar por título ou instituição..." oninput="listarOportunidades()">
-        <select id="filtroCategoria" onchange="listarOportunidades()">
-          <option value="">Todas as categorias</option>
-        </select>
-        <select id="filtroCidade" onchange="listarOportunidades()">
-          <option value="">Todas as cidades</option>
-        </select>
-        <select id="filtroModalidade" onchange="listarOportunidades()">
-          <option value="">Presencial e remoto</option>
-          <option value="Presencial">Presencial</option>
-          <option value="Remoto">Remoto</option>
-        </select>
-      </div>
-      <p id="contador" class="contador"></p>
-      <div id="listaOportunidades" class="grade"></div>
-    </section>
-  </main>
-
-  <!-- ===== LOGIN / CADASTRO DA INSTITUIÇÃO ===== -->
-  <main id="tela-login" class="tela">
-    <section class="container caixa-login">
-      <div class="cartao">
-        <h2>Entrar</h2>
-        <form onsubmit="fazerLogin(event)">
-          <label>E-mail<input type="email" id="loginEmail" required></label>
-          <label>Senha<input type="password" id="loginSenha" required></label>
-          <button class="botao" type="submit">Entrar</button>
-          <p class="dica">Teste: <b>contato@amigosdoabrigo.org</b> / senha <b>123456</b></p>
+        <form class="filtros" role="search" aria-label="Filtrar oportunidades" onsubmit="return false;">
+          <label class="campo campo-busca">
+            <span>Buscar</span>
+            <input type="search" id="filtroBusca" placeholder="Título ou instituição" oninput="listarOportunidades()" autocomplete="off">
+          </label>
+          <label class="campo">
+            <span>Causa</span>
+            <select id="filtroCategoria" onchange="listarOportunidades()">
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Cidade</span>
+            <select id="filtroCidade" onchange="listarOportunidades()">
+              <option value="">Todas as cidades</option>
+            </select>
+          </label>
+          <label class="campo">
+            <span>Modalidade</span>
+            <select id="filtroModalidade" onchange="listarOportunidades()">
+              <option value="">Presencial e remoto</option>
+              <option value="Presencial">Presencial</option>
+              <option value="Remoto">Remoto</option>
+            </select>
+          </label>
         </form>
-      </div>
-      <div class="cartao">
-        <h2>Cadastrar instituição</h2>
-        <form onsubmit="cadastrarInstituicao(event)">
-          <label>Nome da instituição<input type="text" id="cadNome" required></label>
-          <label>Cidade<input type="text" id="cadCidade" required></label>
-          <label>Telefone / WhatsApp<input type="text" id="cadTelefone" required></label>
-          <label>E-mail<input type="email" id="cadEmail" required></label>
-          <label>Senha<input type="password" id="cadSenha" minlength="6" required></label>
-          <button class="botao" type="submit">Cadastrar</button>
-        </form>
-      </div>
-    </section>
-  </main>
 
-  <!-- ===== PAINEL DA INSTITUIÇÃO ===== -->
-  <main id="tela-painel" class="tela">
-    <section class="container">
-      <div class="painel-topo">
-        <div>
-          <h2 id="painelTitulo">Painel</h2>
-          <p class="cinza">Gerencie suas oportunidades e veja quem se inscreveu.</p>
+        <div class="lista-cabecalho">
+          <h2>Oportunidades abertas</h2>
+          <p id="contador" class="contador" aria-live="polite"></p>
         </div>
-        <div class="acoes">
-          <button class="botao" onclick="abrirFormularioOportunidade()">+ Nova oportunidade</button>
-          <button class="botao botao-claro" onclick="sair()">Sair</button>
+        <div id="listaOportunidades" class="grade"></div>
+      </div>
+    </section>
+
+    <!-- ===== LOGIN / CADASTRO DA INSTITUIÇÃO ===== -->
+    <section id="tela-login" class="tela" aria-labelledby="tituloLogin">
+      <div class="container">
+        <header class="pagina-topo">
+          <p class="sobretitulo">Para instituições</p>
+          <h1 id="tituloLogin">Área da instituição</h1>
+          <p class="cinza">Publique suas necessidades de voluntários e acompanhe quem se inscreveu.</p>
+        </header>
+
+        <div class="caixa-login">
+          <div class="cartao">
+            <h2>Entrar</h2>
+            <form onsubmit="fazerLogin(event)">
+              <label>E-mail<input type="email" id="loginEmail" autocomplete="email" required></label>
+              <label>Senha<input type="password" id="loginSenha" autocomplete="current-password" required></label>
+              <button class="botao" type="submit">Entrar</button>
+              <p class="dica"><strong>Conta de demonstração</strong><br>contato@amigosdoabrigo.org · senha 123456</p>
+            </form>
+          </div>
+          <div class="cartao">
+            <h2>Cadastrar instituição</h2>
+            <form onsubmit="cadastrarInstituicao(event)">
+              <label>Nome da instituição<input type="text" id="cadNome" autocomplete="organization" required></label>
+              <div class="linha-dupla">
+                <label>Cidade<input type="text" id="cadCidade" autocomplete="address-level2" required></label>
+                <label>Telefone / WhatsApp<input type="tel" id="cadTelefone" autocomplete="tel" placeholder="(00) 00000-0000" required></label>
+              </div>
+              <label>E-mail<input type="email" id="cadEmail" autocomplete="email" required></label>
+              <label><span>Senha <small>mínimo de 6 caracteres</small></span><input type="password" id="cadSenha" minlength="6" autocomplete="new-password" required></label>
+              <button class="botao" type="submit">Cadastrar e entrar</button>
+            </form>
+          </div>
         </div>
       </div>
-      <div id="listaPainel"></div>
     </section>
+
+    <!-- ===== PAINEL DA INSTITUIÇÃO ===== -->
+    <section id="tela-painel" class="tela" aria-labelledby="painelTitulo">
+      <div class="container">
+        <div class="painel-topo">
+          <div>
+            <p class="sobretitulo">Painel da instituição</p>
+            <h1 id="painelTitulo">Painel</h1>
+            <p class="cinza" id="painelResumo">Gerencie suas oportunidades e veja quem se inscreveu.</p>
+          </div>
+          <div class="acoes">
+            <button class="botao" onclick="abrirFormularioOportunidade()"><svg class="ic" aria-hidden="true"><use href="#i-mais"/></svg>Nova oportunidade</button>
+            <button class="botao botao-contorno" onclick="sair()">Sair</button>
+          </div>
+        </div>
+        <div id="listaPainel" class="lista-painel"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ===== JANELA (MODAL) ===== -->
   <div id="modal" class="modal" onclick="if (event.target === this) fecharModal()">
-    <div class="modal-caixa">
-      <button class="fechar" onclick="fecharModal()">×</button>
+    <div class="modal-caixa" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <button class="fechar" onclick="fecharModal()" aria-label="Fechar"><svg class="ic" aria-hidden="true"><use href="#i-fechar"/></svg></button>
       <div id="modalConteudo"></div>
     </div>
   </div>
 
-  <div id="aviso" class="aviso"></div>
+  <div id="aviso" class="aviso" role="status" aria-live="polite"></div>
 
   <footer class="rodape">
-    Conecta Voluntário · Projeto de Extensão – Análise e Desenvolvimento de Sistemas
+    <div class="container rodape-conteudo">
+      <p><strong>Conecta Voluntário</strong> — projeto de extensão do curso de Análise e Desenvolvimento de Sistemas · Unisepe</p>
+      <p class="cinza">Os dados ficam salvos só neste navegador. As instituições e vagas de exemplo são fictícias.</p>
+    </div>
   </footer>
 
   <script src="script.js"></script>
